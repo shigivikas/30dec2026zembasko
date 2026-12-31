@@ -1,0 +1,72 @@
+<%- include('partials/header', { title }) %>
+    <main class="page-main">
+      <section class="page-intro cart-intro">
+        <div class="container">
+          <span class="eyebrow">Your neighbourhood picks</span>
+          <h1>Your cart</h1>
+          <p>Review items from each vendor before you continue.</p>
+        </div>
+      </section>
+      <section class="container cart-content">
+        <% if (error) { %>
+          <div class="alert alert-warning" role="alert"><%= error %></div>
+        <% } %>
+        <% if (groups.length === 0) { %>
+          <div class="empty-state">
+            <i class="bi bi-cart3"></i>
+            <h2>Your cart is waiting for something fresh</h2>
+            <p>Explore groceries and meals from our local vendors.</p>
+            <a class="btn btn-primary-green" href="/shop">Start shopping</a>
+          </div>
+        <% } else { %>
+          <div class="cart-layout">
+            <div class="cart-vendors">
+              <% for (const group of groups) { %>
+                <section class="cart-vendor">
+                  <div class="cart-vendor-heading">
+                    <h2><a href="/vendors/<%= group.vendorId %>"><%= group.vendorName %></a></h2>
+                    <a href="/vendors/<%= group.vendorId %>">View vendor <i class="bi bi-arrow-up-right"></i></a>
+                  </div>
+                  <% for (const item of group.items) { %>
+                    <article class="cart-item">
+                      <img src="<%= item.imagePath %>" alt="" loading="lazy">
+                      <div class="cart-item-info">
+                        <h3><%= item.name %></h3>
+                        <p><%= formatAed(item.priceFils) %> / <%= item.unit %> · <%= item.stock %> available</p>
+                      </div>
+                      <div class="cart-item-controls">
+                        <form action="/cart/items/<%= item.id %>" method="post" class="quantity-form">
+                          <label class="visually-hidden" for="quantity-<%= item.id %>">Quantity for <%= item.name %></label>
+                          <input class="form-control" id="quantity-<%= item.id %>" name="quantity" type="number" min="1" max="<%= item.stock %>" value="<%= item.quantity %>" required>
+                          <button class="btn btn-outline-green" type="submit">Update</button>
+                        </form>
+                        <form action="/cart/items/<%= item.id %>/remove" method="post">
+                          <button class="remove-item" type="submit"><i class="bi bi-trash"></i> Remove</button>
+                        </form>
+                      </div>
+                      <strong class="cart-line-total"><%= formatAed(item.lineTotalFils) %></strong>
+                    </article>
+                  <% } %>
+                  <div class="vendor-totals">
+                    <div><span>Subtotal</span><strong><%= formatAed(group.subtotalFils) %></strong></div>
+                    <div><span>Delivery fee</span><strong><%= formatAed(group.deliveryFeeFils) %></strong></div>
+                    <div class="vendor-total"><span>Vendor total</span><strong><%= formatAed(group.totalFils) %></strong></div>
+                  </div>
+                </section>
+              <% } %>
+            </div>
+            <aside class="cart-summary">
+              <h2>Order total</h2>
+              <p>Includes each vendor's delivery fee.</p>
+              <% for (const group of groups) { %>
+                <div class="summary-vendor"><span><%= group.vendorName %></span><strong><%= formatAed(group.totalFils) %></strong></div>
+              <% } %>
+              <div class="summary-grand-total"><span>Grand total</span><strong><%= formatAed(grandTotalFils) %></strong></div>
+              <a class="btn btn-primary-green w-100 mb-2" href="/checkout">Proceed to checkout</a>
+              <a class="btn btn-primary-green w-100" href="/shop">Continue shopping</a>
+            </aside>
+          </div>
+        <% } %>
+      </section>
+    </main>
+<%- include('partials/footer') %>

@@ -1,0 +1,51 @@
+<%- include('partials/header', { title }) %>
+    <% const cardPaid = order.paymentMethod === 'Card' && order.vendorOrders.every((vendorOrder) => vendorOrder.paymentStatus === 'Paid'); %>
+    <main class="page-main">
+      <section class="page-intro confirmation-intro">
+        <div class="container">
+          <span class="confirmation-check"><i class="bi bi-check-lg"></i></span>
+          <span class="eyebrow">Thanks for shopping local</span>
+          <h1>Order confirmed</h1>
+          <p>Thank you, <%= order.customerName %>. Your order <strong>#<%= order.id %></strong> is confirmed.</p>
+        </div>
+      </section>
+      <section class="container confirmation-content">
+        <div class="confirmation-details">
+          <div><span>Delivery date</span><strong><%= order.deliveryDate %></strong></div>
+          <div><span>Delivery slot</span><strong><%= order.deliverySlot %></strong></div>
+          <div><span>Payment</span><strong><%= cardPaid ? 'Card · Paid' : order.paymentMethod %></strong></div>
+        </div>
+        <h2><%= cardPaid ? 'Vendor order breakdown' : 'Cash due to each vendor' %></h2>
+        <div class="confirmation-vendors">
+          <% for (const vendorOrder of order.vendorOrders) { %>
+            <article class="confirmation-vendor">
+              <div class="confirmation-vendor-heading">
+                <h3><%= vendorOrder.vendorName %></h3>
+                <strong><%= formatAed(vendorOrder.amountDueFils) %></strong>
+              </div>
+              <% if (vendorOrder.needsReview) { %>
+                <p class="review-notice" role="status">Payment received. This vendor order needs a stock review; our team will follow up if anything is unavailable.</p>
+              <% } %>
+              <% for (const item of vendorOrder.items) { %>
+                <div class="checkout-item-line">
+                  <span><%= item.quantity %> × <%= item.productName %></span>
+                  <span><%= formatAed(item.unitPriceFils * item.quantity) %></span>
+                </div>
+              <% } %>
+              <div class="checkout-total-line"><span>Items subtotal</span><strong><%= formatAed(vendorOrder.subtotalFils) %></strong></div>
+              <div class="checkout-total-line"><span>Delivery fee</span><strong><%= formatAed(vendorOrder.deliveryFeeFils) %></strong></div>
+              <div class="checkout-total-line vendor-due-line"><span><%= cardPaid ? 'Included in card payment' : 'Cash due to this vendor' %></span><strong><%= formatAed(vendorOrder.amountDueFils) %></strong></div>
+            </article>
+          <% } %>
+        </div>
+        <div class="confirmation-grand-total">
+          <span><%= cardPaid ? 'Card payment total' : 'Grand total cash due' %></span>
+          <strong><%= formatAed(order.totalFils) %></strong>
+        </div>
+        <div class="confirmation-actions">
+          <a class="btn btn-primary-green" href="/my-orders">View my orders</a>
+          <a class="btn btn-outline-green" href="/shop">Continue shopping</a>
+        </div>
+      </section>
+    </main>
+<%- include('partials/footer') %>

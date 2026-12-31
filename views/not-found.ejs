@@ -1,0 +1,12 @@
+<%- include('partials/header', { title }) %>
+    <main class="page-main">
+      <section class="container">
+        <div class="empty-state not-found-state">
+          <i class="bi bi-geo-alt"></i>
+          <h1><%= title %></h1>
+          <p>We couldn't find what you were looking for.</p>
+          <a class="btn btn-primary-green" href="/shop">Browse the shop</a>
+        </div>
+      </section>
+    </main>
+<%- include('partials/footer') %>

@@ -1,0 +1,70 @@
+<%- include('partials/header', { title }) %>
+    <main class="page-main">
+      <section class="page-intro cart-intro">
+        <div class="container">
+          <span class="eyebrow">Your ZEMBASKO history</span>
+          <h1>My orders</h1>
+          <p>See your vendor deliveries and order status in one place.</p>
+        </div>
+      </section>
+      <section class="container orders-content">
+        <% if (message) { %><div class="alert alert-success" role="status"><%= message %></div><% } %>
+        <% if (error) { %><div class="alert alert-warning" role="alert"><%= error %></div><% } %>
+        <% if (orders.length === 0) { %>
+          <div class="empty-state">
+            <i class="bi bi-receipt"></i>
+            <h2>No orders yet</h2>
+            <p>Your orders will appear here after checkout.</p>
+            <a class="btn btn-primary-green" href="/shop">Start shopping</a>
+          </div>
+        <% } else { %>
+          <% for (const order of orders) { %>
+            <article class="order-history-card">
+              <header class="order-history-header">
+                <div>
+                  <span class="eyebrow">Order #<%= order.id %></span>
+                  <h2><%= order.deliveryDate %> · <%= order.deliverySlot %></h2>
+                </div>
+                <strong class="order-grand-total"><%= formatAed(order.totalFils) %></strong>
+              </header>
+              <div class="order-history-meta">
+                <span><i class="bi bi-cash-coin"></i> <%= order.paymentMethod %></span>
+                <span><i class="bi bi-calendar-check"></i> Delivery <%= order.deliveryDate %></span>
+              </div>
+              <div class="order-history-vendors">
+                <% for (const vendorOrder of order.vendorOrders) { %>
+                  <section class="order-history-vendor">
+                    <div class="order-history-vendor-heading">
+                      <h3><%= vendorOrder.vendorName %></h3>
+                      <span class="status-badge"><%= vendorOrder.status %></span>
+                    </div>
+                    <p class="vendor-payment-status">Payment: <%= vendorOrder.paymentStatus %></p>
+                    <% if (vendorOrder.needsReview) { %>
+                      <p class="review-notice" role="status">Payment received. This vendor order needs a stock review; our team will follow up.</p>
+                    <% } %>
+                    <% for (const item of vendorOrder.items) { %>
+                      <div class="checkout-item-line">
+                        <span><%= item.quantity %> × <%= item.productName %></span>
+                        <strong><%= formatAed(item.unitPriceFils * item.quantity) %></strong>
+                      </div>
+                    <% } %>
+                    <div class="checkout-total-line"><span>Items subtotal</span><strong><%= formatAed(vendorOrder.subtotalFils) %></strong></div>
+                    <div class="checkout-total-line"><span>Delivery fee</span><strong><%= formatAed(vendorOrder.deliveryFeeFils) %></strong></div>
+                    <div class="checkout-total-line vendor-due-line"><span>Vendor total</span><strong><%= formatAed(vendorOrder.amountDueFils) %></strong></div>
+                  </section>
+                <% } %>
+              </div>
+              <footer class="order-history-footer">
+                <span>Payment: <strong><%= order.paymentMethod %></strong></span>
+                <% if (order.canCancel) { %>
+                  <form action="/my-orders/<%= order.id %>/cancel" method="post">
+                    <button class="btn btn-cancel-order" type="submit">Cancel order</button>
+                  </form>
+                <% } %>
+              </footer>
+            </article>
+          <% } %>
+        <% } %>
+      </section>
+    </main>
+<%- include('partials/footer') %>

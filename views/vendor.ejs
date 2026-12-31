@@ -1,0 +1,35 @@
+<%- include('partials/header', { title }) %>
+    <main class="page-main">
+      <section class="page-intro vendor-intro">
+        <div class="container">
+          <span class="eyebrow">Meet your neighbourhood vendor</span>
+          <h1><%= vendor.name %></h1>
+          <p><%= vendor.description %></p>
+          <div class="vendor-meta">
+            <span><i class="bi bi-telephone"></i> <%= vendor.phone %></span>
+            <span><i class="bi bi-truck"></i> Delivery <%= formatAed(vendor.deliveryFeeFils) %></span>
+          </div>
+        </div>
+      </section>
+      <section class="container shop-content">
+        <div class="section-heading vendor-products-heading">
+          <span class="eyebrow">Handpicked by <%= vendor.name %></span>
+          <h2>Vendor products</h2>
+        </div>
+        <% if (products.length > 0) { %>
+          <div class="row g-3 g-lg-4 product-grid">
+            <% for (const product of products) { %>
+              <div class="col-12 col-sm-6 col-lg-4"><%- include('partials/product-card', { product }) %></div>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="empty-state">
+            <i class="bi bi-basket"></i>
+            <h2>No products available</h2>
+            <p>This vendor doesn't have any products available right now.</p>
+            <a class="btn btn-outline-green" href="/shop">Browse all products</a>
+          </div>
+        <% } %>
+      </section>
+    </main>
+<%- include('partials/footer') %>

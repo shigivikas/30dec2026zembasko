@@ -1,0 +1,190 @@
+<%- include('partials/header', { title }) %>
+    <main class="page-main">
+      <section class="page-intro cart-intro">
+        <div class="container">
+          <span class="eyebrow">Almost at your doorstep</span>
+          <h1>Checkout</h1>
+          <p>Delivery from Jumeirah vendors, scheduled for a time that works for you.</p>
+        </div>
+      </section>
+      <section class="container checkout-content">
+        <% if (error) { %>
+          <div class="alert alert-warning" role="alert"><%= error %></div>
+        <% } %>
+        <div class="checkout-layout">
+          <form class="checkout-form" action="/checkout" method="post">
+            <section class="checkout-panel">
+              <h2>Your details</h2>
+              <div class="checkout-fields">
+                <div class="checkout-field">
+                  <label for="customerName">Full name</label>
+                  <input class="form-control" id="customerName" name="customerName" value="<%= values.customerName %>" autocomplete="name" maxlength="100" required>
+                  <% if (fieldErrors.customerName) { %><small class="field-error"><%= fieldErrors.customerName %></small><% } %>
+                </div>
+                <div class="checkout-field">
+                  <label for="customerPhone">Phone</label>
+                  <input class="form-control" id="customerPhone" name="customerPhone" type="tel" value="<%= values.customerPhone %>" autocomplete="tel" maxlength="32" required>
+                  <% if (fieldErrors.customerPhone) { %><small class="field-error"><%= fieldErrors.customerPhone %></small><% } %>
+                </div>
+                <div class="checkout-field checkout-field-wide">
+                  <label for="customerEmail">Email</label>
+                  <input class="form-control" id="customerEmail" name="customerEmail" type="email" value="<%= values.customerEmail %>" autocomplete="email" maxlength="254" readonly required>
+                  <small class="checkout-help">Orders use your account email address.</small>
+                  <% if (fieldErrors.customerEmail) { %><small class="field-error"><%= fieldErrors.customerEmail %></small><% } %>
+                </div>
+              </div>
+            </section>
+
+            <section class="checkout-panel">
+              <h2>Delivery address</h2>
+              <div class="checkout-fields address-fields">
+                <div class="checkout-field">
+                  <label for="building">Building or villa</label>
+                  <input class="form-control" id="building" name="building" value="<%= values.building %>" autocomplete="address-line1" maxlength="120" required>
+                  <% if (fieldErrors.building) { %><small class="field-error"><%= fieldErrors.building %></small><% } %>
+                </div>
+                <div class="checkout-field">
+                  <label for="flat">Flat or unit</label>
+                  <input class="form-control" id="flat" name="flat" value="<%= values.flat %>" maxlength="120" required>
+                  <% if (fieldErrors.flat) { %><small class="field-error"><%= fieldErrors.flat %></small><% } %>
+                </div>
+                <div class="checkout-field checkout-field-wide">
+                  <label for="area">Area</label>
+                  <input class="form-control" id="area" name="area" value="<%= values.area %>" autocomplete="address-level2" maxlength="120" required>
+                  <% if (fieldErrors.area) { %><small class="field-error"><%= fieldErrors.area %></small><% } %>
+                </div>
+                <div class="checkout-field checkout-field-wide">
+                  <label for="notes">Delivery notes <span class="optional-label">(optional)</span></label>
+                  <textarea class="form-control" id="notes" name="notes" rows="3" maxlength="1000"><%= values.notes %></textarea>
+                  <% if (fieldErrors.notes) { %><small class="field-error"><%= fieldErrors.notes %></small><% } %>
+                </div>
+              </div>
+            </section>
+
+            <section class="checkout-panel">
+              <h2>Delivery time</h2>
+              <p class="checkout-help">Choose a two-hour window from 6:00 AM through 2:00 AM the next day. Times are shown in Asia/Dubai.</p>
+              <div class="checkout-fields">
+                <div class="checkout-field">
+                  <label for="deliveryDate">Delivery date</label>
+                  <select class="form-select" id="deliveryDate" name="deliveryDate" required>
+                    <% for (const date of deliveryDates) { %>
+                      <option value="<%= date.value %>" <%= selectedDeliveryDate === date.value ? 'selected' : '' %>><%= date.label %></option>
+                    <% } %>
+                  </select>
+                  <% if (fieldErrors.deliveryDate) { %><small class="field-error"><%= fieldErrors.deliveryDate %></small><% } %>
+                </div>
+                <div class="checkout-field">
+                  <label for="deliverySlot">Two-hour slot</label>
+                  <select class="form-select" id="deliverySlot" name="deliverySlot" required <%= deliverySlots.length === 0 ? 'disabled' : '' %>>
+                    <% if (deliverySlots.length === 0) { %>
+                      <option value="">No remaining slots</option>
+                    <% } else { %>
+                      <% for (const slot of deliverySlots) { %>
+                        <option value="<%= slot.value %>" <%= selectedDeliverySlot === slot.value ? 'selected' : '' %>><%= slot.label %></option>
+                      <% } %>
+                    <% } %>
+                  </select>
+                  <% if (fieldErrors.deliverySlot) { %><small class="field-error"><%= fieldErrors.deliverySlot %></small><% } %>
+                  <small class="field-error" id="slot-load-error" role="status"></small>
+                </div>
+              </div>
+            </section>
+
+            <section class="checkout-panel payment-panel">
+              <div class="payment-panel-content">
+                <h2>Payment method</h2>
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="Card" <%= values.paymentMethod === 'Card' ? 'checked' : '' %>>
+                  <span><strong>Card</strong><small>Pay securely with Stripe Checkout.</small></span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="Cash on delivery" <%= values.paymentMethod === 'Cash on delivery' ? 'checked' : '' %>>
+                  <span><strong>Cash on delivery</strong><small>Pay your vendors when the order arrives.</small></span>
+                </label>
+                <% if (fieldErrors.paymentMethod) { %><small class="field-error"><%= fieldErrors.paymentMethod %></small><% } %>
+              </div>
+              <span class="payment-limit" id="payment-limit-note">Cash on delivery is available up to <%= formatAed(cashLimitFils) %> per order.</span>
+            </section>
+            <button
+              class="btn btn-primary-green checkout-submit"
+              id="checkout-submit"
+              type="submit"
+              data-grand-total="<%= grandTotalFils %>"
+              data-cash-limit="<%= cashLimitFils %>"
+              <%= canPlaceOrder ? '' : 'disabled' %>>
+              <%= values.paymentMethod === 'Card' ? 'Continue to secure payment' : 'Place order' %> · <%= formatAed(grandTotalFils) %>
+            </button>
+          </form>
+
+          <aside class="checkout-summary">
+            <h2>Your order</h2>
+            <% for (const group of groups) { %>
+              <section class="checkout-vendor-summary">
+                <h3><%= group.vendorName %></h3>
+                <% for (const item of group.items) { %>
+                  <div class="checkout-item-line">
+                    <span><%= item.quantity %> × <%= item.name %></span>
+                    <strong><%= formatAed(item.lineTotalFils) %></strong>
+                  </div>
+                <% } %>
+                <div class="checkout-total-line"><span>Items subtotal</span><strong><%= formatAed(group.subtotalFils) %></strong></div>
+                <div class="checkout-total-line"><span>Delivery fee</span><strong><%= formatAed(group.deliveryFeeFils) %></strong></div>
+                <div class="checkout-total-line vendor-due-line"><span>Vendor total</span><strong><%= formatAed(group.totalFils) %></strong></div>
+              </section>
+            <% } %>
+            <div class="checkout-grand-total"><span>Grand total</span><strong><%= formatAed(grandTotalFils) %></strong></div>
+            <p class="checkout-help" id="payment-summary-note">Delivery fees are included in each vendor total.</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <script>
+      const deliveryDateSelect = document.getElementById('deliveryDate');
+      const deliverySlotSelect = document.getElementById('deliverySlot');
+      const slotLoadError = document.getElementById('slot-load-error');
+      const checkoutSubmit = document.getElementById('checkout-submit');
+      const paymentLimitNote = document.getElementById('payment-limit-note');
+      const paymentMethodInputs = document.querySelectorAll('input[name="paymentMethod"]');
+      const grandTotal = Number(checkoutSubmit.dataset.grandTotal);
+      const cashLimit = Number(checkoutSubmit.dataset.cashLimit);
+
+      function updatePaymentMethod() {
+        const selectedMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value;
+        const isCash = selectedMethod === 'Cash on delivery';
+        const overCashLimit = isCash && grandTotal > cashLimit;
+        paymentLimitNote.hidden = !isCash;
+        checkoutSubmit.disabled = overCashLimit;
+        checkoutSubmit.textContent = `${isCash ? 'Place order' : 'Continue to secure payment'} · AED ${(grandTotal / 100).toFixed(2)}`;
+      }
+
+      paymentMethodInputs.forEach((input) => input.addEventListener('change', updatePaymentMethod));
+      updatePaymentMethod();
+
+      deliveryDateSelect.addEventListener('change', async () => {
+        deliverySlotSelect.disabled = true;
+        slotLoadError.textContent = '';
+        try {
+          const response = await fetch(`/checkout/slots?date=${encodeURIComponent(deliveryDateSelect.value)}`);
+          const result = await response.json();
+          if (!response.ok) {
+            throw new Error(result.error || 'Unable to load delivery slots.');
+          }
+
+          deliverySlotSelect.replaceChildren();
+          for (const slot of result.slots) {
+            deliverySlotSelect.add(new Option(slot.label, slot.value));
+          }
+          if (result.slots.length === 0) {
+            deliverySlotSelect.add(new Option('No remaining slots', ''));
+          } else {
+            deliverySlotSelect.selectedIndex = 0;
+            deliverySlotSelect.disabled = false;
+          }
+        } catch (error) {
+          deliverySlotSelect.replaceChildren(new Option('Slots unavailable', ''));
+          slotLoadError.textContent = error.message;
+        }
+      });
+    </script>
+<%- include('partials/footer') %>
