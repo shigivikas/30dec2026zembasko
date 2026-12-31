@@ -45,6 +45,12 @@ Run the test suite with:
 npm test
 ```
 
+## Vercel deployment
+
+Set `SESSION_SECRET` to a random string of at least 32 characters in the Vercel project environment variables. The local `.env` file is ignored and is not deployed. Set `BASE_URL` to the deployment URL to enable Stripe Checkout.
+
+Vercel's writable filesystem is temporary, so the app stores SQLite data under `/tmp` there. Data may be lost between function instances or cold starts; use a persistent external database for production.
+
 ## Payments
 
 Payments are for Stripe sandbox testing only. Use test card `4242 4242 4242 4242` with a future expiration date and any valid CVC and postal code. Do not use production payment keys or real card data.
