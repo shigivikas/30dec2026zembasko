@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title">
+  <title id="title">Fresh groceries</title>
+  <rect width="640" height="420" fill="#eaf4ec"/>
+  <circle cx="320" cy="210" r="142" fill="#d9ead6"/>
+  <path d="M220 193h200l-22 139H242z" fill="#c8915d"/>
+  <path d="M264 200c-4-46 18-77 57-81 19 37 8 66-25 85M322 197c7-45 34-69 73-66 8 41-12 65-51 72" fill="none" stroke="#54834d" stroke-linecap="round" stroke-width="15"/>
+  <circle cx="281" cy="181" r="44" fill="#e56e50"/>
+  <circle cx="359" cy="180" r="43" fill="#e7b64d"/>
+  <path d="M306 138c10-23 29-30 48-23-2 20-17 32-42 34" fill="#54834d"/>
+  <path d="M254 213h132" fill="none" stroke="#efd8b8" stroke-linecap="round" stroke-width="10"/>
+</svg>
