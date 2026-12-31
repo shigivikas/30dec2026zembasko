@@ -829,11 +829,13 @@ function registerRoutes(app, stripeClient, configuredStripeSecretKey) {
 
 }
 
+const app = createApp();
+
 if (require.main === module) {
-  const app = createApp();
   app.listen(port, () => {
     console.log(`ZEMBASKO is running at http://localhost:${port}`);
   });
 }
 
-module.exports = { createApp };
+module.exports = app;
+module.exports.createApp = createApp;
