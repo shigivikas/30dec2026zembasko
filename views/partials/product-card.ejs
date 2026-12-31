@@ -1,0 +1,22 @@
+<article class="product-card">
+  <a class="product-image-link" href="/vendors/<%= product.vendorId %>" aria-label="Visit <%= product.vendorName %>">
+    <img class="product-image" src="<%= product.imagePath %>" alt="<%= product.name %>" loading="lazy">
+  </a>
+  <div class="product-card-body">
+    <span class="product-category"><%= product.category %></span>
+    <h2><%= product.name %></h2>
+    <p class="product-description"><%= product.description %></p>
+    <a class="product-vendor" href="/vendors/<%= product.vendorId %>"><i class="bi bi-shop"></i> <%= product.vendorName %></a>
+    <div class="product-card-bottom">
+      <span class="product-price"><%= formatAed(product.priceFils) %><small> / <%= product.unit %></small></span>
+      <% if (product.stock > 0) { %>
+        <form action="/cart/items" method="post">
+          <input type="hidden" name="productId" value="<%= product.id %>">
+          <button class="btn btn-primary-green product-add-button" type="submit">Add to cart</button>
+        </form>
+      <% } else { %>
+        <span class="out-of-stock">Out of stock</span>
+      <% } %>
+    </div>
+  </div>
+</article>
