@@ -1,8 +1,14 @@
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 
-const databasePath = path.resolve(__dirname, '..', process.env.DB_PATH || 'data/shop.db');
+const projectRoot = path.resolve(__dirname, '..');
+const databasePath = process.env.DB_PATH
+  ? path.resolve(projectRoot, process.env.DB_PATH)
+  : process.env.VERCEL === '1'
+    ? path.join(os.tmpdir(), 'zembasko-shop.db')
+    : path.join(projectRoot, 'data', 'shop.db');
 fs.mkdirSync(path.dirname(databasePath), { recursive: true });
 
 const db = new DatabaseSync(databasePath);
