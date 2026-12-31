@@ -15,7 +15,13 @@ process.env.BASE_URL = 'http://127.0.0.1';
 const db = require('../data/db');
 const orderService = require('../services/orderService');
 const productService = require('../services/productService');
-const { createApp } = require('../server');
+const serverModule = require('../server');
+const { createApp } = serverModule;
+
+test('server exports an Express handler and app factory', () => {
+  assert.equal(typeof serverModule, 'function');
+  assert.equal(typeof createApp, 'function');
+});
 
 class FakeStripe {
   constructor() {
