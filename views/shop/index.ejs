@@ -1,0 +1,56 @@
+<%- include('../partials/header', { title }) %>
+    <main class="page-main">
+      <section class="page-intro">
+        <div class="container">
+          <span class="eyebrow">Fresh finds, from your neighbourhood</span>
+          <h1>Shop ZEMBASKO</h1>
+          <p>Browse groceries and ready-to-eat favourites from Jumeirah's local vendors.</p>
+        </div>
+      </section>
+      <section class="container shop-content">
+        <% if (error) { %>
+          <div class="alert alert-warning" role="alert"><%= error %></div>
+        <% } %>
+        <form class="shop-filters" action="/shop" method="get">
+          <div class="filter-field">
+            <label for="search">Search</label>
+            <input class="form-control" id="search" name="search" type="search" value="<%= search %>" placeholder="Product, vendor, or keyword">
+          </div>
+          <div class="filter-field">
+            <label for="category">Category</label>
+            <select class="form-select" id="category" name="category">
+              <option value="">All categories</option>
+              <% for (const category of categories) { %>
+                <option value="<%= category %>" <%= selectedCategory === category ? 'selected' : '' %>><%= category %></option>
+              <% } %>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="vendorId">Vendor</label>
+            <select class="form-select" id="vendorId" name="vendorId">
+              <option value="">All vendors</option>
+              <% for (const vendor of vendors) { %>
+                <option value="<%= vendor.id %>" <%= selectedVendorId === String(vendor.id) ? 'selected' : '' %>><%= vendor.name %></option>
+              <% } %>
+            </select>
+          </div>
+          <button class="btn btn-primary-green filter-submit" type="submit">Apply filters</button>
+        </form>
+
+        <% if (products.length > 0) { %>
+          <div class="row g-3 g-lg-4 product-grid">
+            <% for (const product of products) { %>
+              <div class="col-12 col-sm-6 col-lg-4"><%- include('../partials/product-card', { product }) %></div>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="empty-state">
+            <i class="bi bi-search"></i>
+            <h2>No products found</h2>
+            <p>Try another search or clear a filter to see more from our vendors.</p>
+            <a class="btn btn-outline-green" href="/shop">Clear filters</a>
+          </div>
+        <% } %>
+      </section>
+    </main>
+<%- include('../partials/footer') %>
